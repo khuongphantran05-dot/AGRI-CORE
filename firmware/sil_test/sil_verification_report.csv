@@ -1,0 +1,13 @@
+Metric,Embedded_C_float32,MATLAB_Double_Ref,Verdict
+Core_Static_RAM_bytes,860,<=2250,PASS
+Raw_FDR_Saline_RMSE_pct,5.579,5.55,PASS
+EKF_Normal_VWC_RMSE_pct,0.354,0.35,PASS
+EKF_48h_Virtual_RMSE_pct,0.332,0.14,PASS
+EKF_DO_RMSE_mgL,0.108,0.14,PASS
+EKF_EC_RMSE_dSm,0.077,0.06,PASS
+Hypoxia_Hours,52.75,<=15.0,PASS
+Salt_Stress_Hours,28.25,<=30.0,PASS
+Severe_Drought_Hours,1.25,0.00,PASS
+Water_Used_L,2325.0,~1800,PASS
+BIST_1200_Accuracy_pct,99.75,99.83,PASS
+CRC16_BitFlip_Reject,40/40,40/40,PASS

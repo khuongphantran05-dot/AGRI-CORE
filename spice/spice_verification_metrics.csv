@@ -1,0 +1,11 @@
+﻿Test_ID,Circuit_Block,Metric,Measured_Value,Spec_Limit,Verdict
+SIM1-A,BLK08_FN04 (LM393BDR),Steady Short Current,9.19 A,Cutoff < 10 us,FAIL (VICR violated!)
+SIM1-B,BLK08_FN04 (TLV1702 No Latch),Cutoff / Chattering,9.02 us / 170 kHz (4.41 W),0 chatter,WARN (Chatters on dead short)
+SIM1-C,BLK08_FN04 (TLV1702 + U807B Hiccup),Cutoff / Power,11.74 us / 0 chatter (0.059 W),"< 10 us, < 0.2 W",PASS
+SIM2-A,BLK05_FN01 (D501=SMBJ24CA),F501 Current @ 28.8V Solar,763 mA,< 500 mA PPTC,FAIL (Breaks down!)
+SIM2-B,BLK05_FN01 (D501=SMBJ33CA),F501 Current @ 28.8V Solar,118 mA,< 500 mA PPTC,PASS
+SIM2-C,BLK01_FN01 (D1+LM74700-Q1),+60V Surge / -24V Reverse,53.79 V / 4.292 V,< 65 V / >= -0.3 V,PASS
+SIM3-A,BLK03_FN01 (ADS124S08 AAF),f_-3dB / Atten @ 400kHz,1.74 kHz / -47.1 dB,< 5 kHz / > 35 dB,PASS
+SIM3-B,BLK04_FN01 (+5V_SOIL_SW),99% Settle / Inrush,38.9 us / 10.99 A,< 5 ms,PASS
+SIM3-C,BLK03_FN01 (24V Miswire),V(ADC_CH0) / Clamp I,3.497 V / 430 uA,< 3.6 V / < 10 mA,PASS
+SIM3-D,BLK01_FN03 (FB1+TPS7A2033),+3V3_ANA 400kHz Ripple,2.75 uVpp,< 100 uVpp,PASS

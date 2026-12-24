@@ -1,0 +1,10 @@
+* AGRI-CORE BLK03_FN01 — ADS124S08 0-10V Channel AAF AC Frequency Response
+Vin   v_in   0 DC 0 AC 1
+R310  v_in   v_div 40.2k
+R311  v_div  0     10.0k
+Raaf  v_div  v_adc 1.0k
+C310  v_adc  0     10n
+Radc  v_adc  0     10Meg
+Cadc  v_adc  0     5p
+.ac dec 50 1 1Meg
+.end

@@ -1,0 +1,10 @@
+# Build artifacts
+*.o
+*.exe
+*.bin
+*.elf
+*.map
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

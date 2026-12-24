@@ -1,0 +1,37 @@
+* AGRI-CORE BLK01_FN01 & BLK05_FN01 — 24V Solar Float, +60V Surge & -24V Reverse Polarity
+.options reltol=1e-3 abstol=1e-9 vntol=1e-5 method=gear
+
+* Series battery (24V -> 28.8V solar float -> -24V reverse) + Series +36V inductive surge (+60V total at 4.0..4.5ms)
+Vsrc  vbat_n 0 PWL(0 24  1.9m 24  2.0m 28.8  3.9m 28.8  4.0m 24.0  7.9m 24.0  8.0m -24.0  10.0m -24.0)
+Vsurg vsurg_s vbat_n PWL(0 0  3.99m 0  4.0m 36.0  4.3m 36.0  5.0m 0  10m 0)
+* Dynamic source impedance: 0.05 Ohm normally, 1.0 Ohm during surge
+Rsrc  vsurg_s vin_raw 0.20
+
+.model D_SMBJ33 D(Is=1e-9 N=1.5 Rs=1.45 BV=36.0 IBV=1e-3)
+.model D_SMBJ24 D(Is=1e-9 N=1.5 Rs=0.79 BV=26.0 IBV=1e-3)
+.model SW_ID    SW(Vt=0.05 Vh=0.02 Ron=0.010 Roff=1e6)
+
+* Path 1: BLK01_FN01 Main Input
+Rf1    vin_raw vin_f1 0.020
+D1a    vin_f1 d1_mid D_SMBJ33
+D1b    0      d1_mid D_SMBJ33
+Bgate1 id_ctl 0 V = (V(vin_f1) > 1.0) && (V(vin_f1) > V(vin_prot) - 0.05) ? 5.0 : 0.0
+Sq1    vin_f1 vin_prot id_ctl 0 SW_ID
+Resr4  vin_prot c4_int 0.3
+C4     c4_int 0 47u IC=24.0
+Rload1 vin_prot 0 24.0
+
+* Path 2A: BLK05_FN01 ORIGINAL D501 = SMBJ24CA
+Rf501A vin_prot vin_wtr_bad 0.35
+D501a  vin_wtr_bad d501a_mid D_SMBJ24
+D501b  0           d501a_mid D_SMBJ24
+RloadA vin_wtr_bad 0 240.0
+
+* Path 2B: BLK05_FN01 FIXED D501 = SMBJ33CA
+Rf501B vin_prot vin_wtr_fix 0.35
+D501fa vin_wtr_fix d501b_mid D_SMBJ33
+D501fb 0           d501b_mid D_SMBJ33
+RloadB vin_wtr_fix 0 240.0
+
+.tran 5u 10m uic
+.end

@@ -1,0 +1,68 @@
+* AGRI-CORE BLK08_FN04 — ACT_SAFE Overcurrent Interlock Verification
+.options reltol=1e-3 abstol=1e-9 vntol=1e-5 method=gear
+
+V3V3  v3v3  0 DC 3.318
+V24   vin24 0 DC 24.0
+
+* R888=10k, R889=56k -> V_OVLD_REF = 2.815 V
+R888  v3v3  vref_ovld 10k
+R889  vref_ovld 0 56k
+
+* Fault Load Event: Normal 1.5 A (16 Ohm) -> Hard Short 3.0 Ohm (8 A potential) at t = 100 us
+Vctrl_flt flt_ctl 0 PULSE(0 5 100u 1u 1u 2m 10m)
+.model SW_FLT SW(Vt=2.5 Vh=0.2 Ron=3.0 Roff=1e6)
+.model SW_PMOS SW(Vt=2.0 Vh=0.1 Ron=0.035 Roff=1e6)
+.model D_SCH D(Is=1e-7 Rs=0.2 N=1.05 BV=40)
+
+* CASE A: ORIGINAL LM393BDR (VICR cutoff at Vcm > VCC - 1.5V = 1.818V)
+RfuseA vin24 vin_fa 0.03
+RshA   vin_fa vin_sa 0.020
+BinaA  ina_rawA 0 V = min(3.318, max(0, 50.0 * (V(vin_fa) - V(vin_sa))))
+RbwA   ina_rawA vcurA 1k
+CbwA   vcurA 0 400p
+Blm393 ovldA 0 V = ( (V(vcurA) > 1.818) && (V(vref_ovld) > 1.818) ) ? 3.318 : ( (V(vcurA) > V(vref_ovld)) ? 0.05 : 3.318 )
+Sq808A vin_sa vactA ovldA 0 SW_PMOS
+CactA  vactA 0 200n
+RnormA vactA 0 16.0
+SfltA  vactA 0 flt_ctl 0 SW_FLT
+
+* CASE B: DROP-IN TLV1702AIDR (Rail-to-Rail input, NO latch -> CHATTERING!)
+RfuseB vin24 vin_fb 0.03
+RshB   vin_fb vin_sb 0.020
+BinaB  ina_rawB 0 V = min(3.318, max(0, 50.0 * (V(vin_fb) - V(vin_sb))))
+RbwB   ina_rawB vcurB 1k
+CbwB   vcurB 0 400p
+RrefB  vref_ovld vref_hystB 8.48k
+R891B  vref_hystB ovldB 1Meg
+BtlvB  ovld_rawB 0 V = (V(vcurB) > V(vref_hystB)) ? 0.05 : 3.318
+RpdB   ovld_rawB ovldB 1k
+CpdB   ovldB 0 600p
+RgB    ovldB gateB 5k
+CgB    gateB 0 1.8n
+Sq808B vin_sb vactB gateB 0 SW_PMOS
+CactB  vactB 0 200n
+RnormB vactB 0 16.0
+SfltB  vactB 0 flt_ctl 0 SW_FLT
+
+* CASE C: TLV1702AIDR + SPARE U807B HICCUP / BLANKING LATCH
+RfuseC vin24 vin_fc 0.03
+RshC   vin_fc vin_sc 0.020
+BinaC  ina_rawC 0 V = min(3.318, max(0, 50.0 * (V(vin_fc) - V(vin_sc))))
+RbwC   ina_rawC vcurC 1k
+CbwC   vcurC 0 400p
+BtlvC  ovld_rawC 0 V = (V(vcurC) > V(vref_ovld)) ? 0.05 : 3.318
+RpdC   ovld_rawC ovldC 1k
+CpdC   ovldC 0 600p
+Dlatch vhic ovldC D_SCH
+Rhic   v3v3 vhic 100k
+Chic   vhic 0 10n IC=3.318
+Bu807b act_okC 0 V = (V(vhic) < 2.2) ? 0.05 : 3.318
+RgC    act_okC gateC 5k
+CgC    gateC 0 1.8n
+Sq808C vin_sc vactC gateC 0 SW_PMOS
+CactC  vactC 0 200n
+RnormC vactC 0 16.0
+SfltC  vactC 0 flt_ctl 0 SW_FLT
+
+.tran 0.5u 600u uic
+.end
